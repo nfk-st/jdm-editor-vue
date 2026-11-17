@@ -50,10 +50,11 @@ const props = defineProps<DecisionGraphEmptyType>();
 
 const emit = defineEmits<{ (e: 'update:modelValue', graph: DecisionGraphType): void }>();
 
-// Node specifications contain component definitions. Keep the spec lists
-// outside the deep reactive store so Vue does not proxy those definitions
-// before Graph hands them to <component :is>.
-const rawSpecifications = <T extends object>(items: T[] | undefined): T[] =>
+// Node specifications and panel definitions carry component definitions
+// (renderPanel, icon). Keep these lists outside the deep reactive store:
+// Vue proxying them makes <component :is> warn "Component that was made a
+// reactive object".
+const markRawItems = <T extends object>(items: T[] | undefined): T[] =>
   markRaw(Array.isArray(items) ? toRaw(items).map((item) => toRaw(item)) : []);
 
 const mounted = ref(false);
@@ -115,9 +116,9 @@ watch(
     stateStore.setState({
       id,
       disabled,
-      components: rawSpecifications(components),
-      customNodes: rawSpecifications(customNodes),
-      panels,
+      components: markRawItems(components),
+      customNodes: markRawItems(customNodes),
+      panels: markRawItems(panels),
       viewConfig,
       viewConfigCta,
       hideLeftToolbar,

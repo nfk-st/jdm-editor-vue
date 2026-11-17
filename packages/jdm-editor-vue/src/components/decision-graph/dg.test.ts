@@ -121,6 +121,41 @@ describe('DecisionGraph (smoke)', () => {
     wrapper.unmount();
   });
 
+  it('stores host panels unproxied (no "made a reactive object" warn)', async () => {
+    const modelValue = ref<DecisionGraphType>(seed());
+    const HostPanel = defineComponent({ name: 'HostPanel', setup: () => () => h('div', 'host panel') });
+    const panels = [{ id: 'host', title: 'Host', icon: HostPanel, renderPanel: HostPanel }];
+
+    const wrapper = mount(
+      defineComponent({
+        name: 'DecisionGraphHarness',
+        setup() {
+          return () =>
+            h(DecisionGraph, {
+              'modelValue': modelValue.value,
+              'panels': panels,
+              'onUpdate:modelValue': (v: DecisionGraphType) => {
+                modelValue.value = v;
+              },
+            });
+        },
+      }),
+      { attachTo: document.body },
+    );
+    await nextTick();
+    await nextTick();
+
+    const graph = wrapper.findComponent(DecisionGraph).vm as unknown as {
+      stateStore: { getState: () => { panels?: object[] } };
+    };
+
+    // reading through the reactive store must return the panel as-is — a
+    // proxied panel hands <component :is> a reactive object (Vue warn)
+    expect(graph.stateStore.getState().panels?.[0]).toBe(panels[0]);
+
+    wrapper.unmount();
+  });
+
   it('exposes the store action surface through the public ref', async () => {
     const modelValue = ref<DecisionGraphType>(seed());
 
