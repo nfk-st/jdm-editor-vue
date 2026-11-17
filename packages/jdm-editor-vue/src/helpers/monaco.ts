@@ -50,13 +50,17 @@ let initPromise: Promise<Monaco> | null = null;
  * TypeScript language service (the function editor's lint/diagnostics) never
  * starts. With Vite:
  *
- *   import editorWorker from 'monaco-editor/esm/vs/editor/editor.worker?worker';
- *   import tsWorker from 'monaco-editor/esm/vs/language/typescript/ts.worker?worker';
+ *   import editorWorker from 'monaco-editor/editor/editor.worker.js?worker';
+ *   import tsWorker from 'monaco-editor/language/typescript/ts.worker.js?worker';
  *   self.MonacoEnvironment = {
  *     getWorker(_, label) {
  *       return label === 'typescript' || label === 'javascript' ? new tsWorker() : new editorWorker();
  *     },
  *   };
+ *
+ *   (monaco-editor ≥ 0.56 ships an exports map — the older deep
+ *   `/esm/vs/...` specifiers double under it and Vite 8 / rolldown reject
+ *   them; on ≤ 0.55 the deep paths are the ones that resolve.)
  *
  * (monaco labels the TypeScript language service 'typescript' AND
  * 'javascript' — the function editor's default language is javascript — and

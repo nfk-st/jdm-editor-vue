@@ -105,8 +105,8 @@ consumer's bundler must provide the workers. With Vite:
 
 ```ts
 // main.ts
-import editorWorker from 'monaco-editor/esm/vs/editor/editor.worker?worker';
-import tsWorker from 'monaco-editor/esm/vs/language/typescript/ts.worker?worker';
+import editorWorker from 'monaco-editor/editor/editor.worker.js?worker';
+import tsWorker from 'monaco-editor/language/typescript/ts.worker.js?worker';
 
 self.MonacoEnvironment = {
   getWorker(_: unknown, label: string) {
@@ -114,6 +114,13 @@ self.MonacoEnvironment = {
   },
 };
 ```
+
+> The specifiers above are for **monaco-editor ≥ 0.56**, which ships an
+> exports map (`./*` → `./esm/vs/*.js`). Under that map the older deep paths
+> (`monaco-editor/esm/vs/editor/editor.worker?worker`) double to
+> `esm/vs/esm/vs/...`, and modern bundlers (Vite 8 / rolldown) reject them.
+> On monaco-editor ≤ 0.55 (no or identity exports map) use the deep paths
+> instead — the short specifiers don't exist there.
 
 Without it the editor still renders, but Monaco's TypeScript diagnostics
 never start (the console logs `Cannot read properties of undefined (reading
