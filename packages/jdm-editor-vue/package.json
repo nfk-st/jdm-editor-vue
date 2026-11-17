@@ -1,6 +1,6 @@
 {
   "name": "@nfk.st/jdm-editor-vue",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Vue 3 port of GoRules' JDM Editor — components for crafting and designing JDM (JSON Decision Model) files",
   "author": "nfk.st",
   "homepage": "https://github.com/nfk-st/jdm-editor-vue",

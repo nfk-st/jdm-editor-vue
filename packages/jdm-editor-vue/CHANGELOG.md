@@ -9,6 +9,27 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 Nothing yet.
 
+## [0.1.1] — 2026-11-17
+
+PoC-feedback release: two findings from a first consumer installation.
+
+### Fixed
+
+- Custom side panels no longer log Vue's "Component that was made a
+  reactive object" warning. Panel definitions (`renderPanel`, `icon`) now
+  enter the decision-graph store `markRaw`'d, the way node specifications
+  already did — consumers don't need `markRaw()` themselves.
+
+### Docs
+
+- The Monaco worker setup documents the specifiers
+  `monaco-editor/editor/editor.worker.js?worker` /
+  `monaco-editor/language/typescript/ts.worker.js?worker` required by
+  monaco-editor ≥ 0.56's exports map, under which the older deep paths
+  double (`esm/vs/esm/vs/...`) and modern bundlers (Vite 8 / rolldown)
+  reject them. monaco-editor ≤ 0.55 still needs the deep paths — the README
+  note says which is which.
+
 ## [0.1.0] — 2026-10-22
 
 The first release: a complete Vue 3 port of GoRules' React
