@@ -11,9 +11,7 @@ Working contract for the Vue 3 port of GoRules' `@gorules/jdm-editor`.
 | Version    | v1.52.0                                    |
 | Date       | 2026-05-13                                 |
 
-Never advance the pin silently. When pulling upstream changes: read the diff
-against the old pin, translate affected files, bump the pin here, and note what
-came across in the changelog section below.
+Never advance the pin silently.
 
 A shallow clone for reference lives outside the repo; re-clone with:
 
@@ -21,6 +19,48 @@ A shallow clone for reference lives outside the repo; re-clone with:
 git clone https://github.com/gorules/jdm-editor.git /tmp/jdm-editor
 git -C /tmp/jdm-editor checkout 283bb11da324e0aaa641c790de9dd888ea2d2832
 ```
+
+### Noticing upstream moved
+
+`.github/workflows/upstream-watch.yaml` compares upstream `master` with the
+pin every Monday. When upstream is ahead, it opens (or refreshes) the issue
+"Upstream jdm-editor has moved past the pin", listing the commits and the
+changed files. It closes the issue once the pin catches up.
+
+The watcher can stop without going red. GitHub disables a public
+repository's scheduled workflows after 60 days with no activity, and both
+repositories can easily sit quiet that long. Before starting port work, or
+when the issue list has been quiet for a while, check by hand:
+
+```sh
+gh api repos/gorules/jdm-editor/compare/<pin>...master --jq .ahead_by
+```
+
+### Advancing the pin
+
+Advance one upstream release at a time: each `chore(release): publish`
+commit upstream is one step. Each diff stays reviewable, and the changelog
+below maps a port release to an upstream one.
+
+1. In the clone, list what the release changed:
+   `git diff --stat <old pin> <release> -- packages`.
+   Upstream's `packages/` holds the editor and the three packages the port
+   installs from npm: `zen-engine-wasm`, `lezer-zen` and
+   `lezer-zen-template`. A release that changes only one of those still
+   reaches the port, through its version.
+2. Map each changed file to its port file by name (the correspondence rules
+   below). Before translating, read the port file's `// PORTING:` markers:
+   each is a deliberate deviation that a literal translation would undo.
+3. Translate. Set each `@gorules/*` dependency to the version in upstream's
+   `packages/<name>/package.json` at the release. Upstream's editor names
+   them `workspace:*`, so its own manifest has no version to copy.
+4. Port the story changes: the `*.stories.tsx` files in step 1's list.
+5. Render every story the change touches in both Storybooks and compare
+   Playwright screenshots. Comparing text misses everything visual (see
+   "What the review could NOT see" below).
+6. Logic changes land with vitest coverage, as in the original port.
+7. Bump the pin table and the clone command above, add a line to
+   "Changelog (pin advances)" and to `packages/jdm-editor-vue/CHANGELOG.md`.
 
 ## Correspondence rules (ADR-0002)
 
