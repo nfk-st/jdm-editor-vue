@@ -7,7 +7,11 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
-Nothing yet.
+### Fixed
+
+- The stylesheet no longer restyles host-page elements with the class
+  `single-line`. Upstream's unscoped `.single-line` rules are dropped; the
+  editor never used them.
 
 ## [0.1.1] — 2026-11-17
 

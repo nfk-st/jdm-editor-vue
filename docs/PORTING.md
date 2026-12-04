@@ -368,6 +368,8 @@ because PORTING.md's rule is "marked AND listed":
 - **`.grl-dg .switch`** — upstream's `.switch` is a top-level rule and
   reaches every `.switch` element on the host's page. The port scopes it
   to the editor.
+- **No `.single-line` rules** — upstream declares them at the top level
+  too, and no editor element uses the class. The port drops them.
 - **The empty node body collapses** — upstream renders the body only when
   the node has children; Vue always has a slot, so the port collapses an
   empty body with `:empty`.

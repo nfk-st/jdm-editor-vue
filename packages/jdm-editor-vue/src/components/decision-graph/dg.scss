@@ -924,20 +924,8 @@
   }
 }
 
-.single-line {
-  white-space: nowrap;
-  width: 140px;
-  overflow: hidden;
-}
-
-.single-line br {
-  display: none;
-}
-
-.single-line * {
-  display: inline;
-  white-space: nowrap;
-}
+// PORTING: upstream's top-level `.single-line` rules are dropped. No editor
+// element uses the class, and unscoped they restyle the host page's own.
 
 .grl-node-content {
   position: relative;
