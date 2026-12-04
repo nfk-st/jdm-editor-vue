@@ -79,6 +79,9 @@ below maps a port release to an upstream one.
 - **Logic ports literally.** Stores, reducers, utils, schema: same function
   names, same signatures where TypeScript allows, same file contents modulo
   framework.
+- **A `// PORTING(fix):` marker fixes the port's own translation** (Vue
+  reactivity, a type shim). It is not an upstream bug. The upstream bugs the
+  port found are listed under the deviations and "Known temp debt" below.
 - **React → Vue conventions:**
 
   | React (upstream)                             | Vue (here)                                                                                                                                                                                                  |
@@ -369,7 +372,8 @@ because PORTING.md's rule is "marked AND listed":
   reaches every `.switch` element on the host's page. The port scopes it
   to the editor.
 - **No `.single-line` rules** — upstream declares them at the top level
-  too, and no editor element uses the class. The port drops them.
+  too, and no editor element uses the class. The port drops them. Both
+  rules are reported upstream as gorules/jdm-editor#248.
 - **The empty node body collapses** — upstream renders the body only when
   the node has children; Vue always has a slot, so the port collapses an
   empty body with `:empty`.
@@ -649,7 +653,21 @@ export surface, not the surface the port wishes it had.
   node it walks, and the walk yields the input node first — so upstream's
   type inference never reaches a downstream node. Kept 1:1 (ADR-0002) and
   pinned by a test, so changing it to `continue` stays a deliberate
-  decision rather than an accidental drift.
+  decision rather than an accidental drift. The cause is upstream's #211,
+  which turned the loop from `forEach` into `for…of`, so all three
+  `return`s in it (the input node, `!inferTypes`, `!needsUpdate`) now leave
+  the recipe. Upstream PR gorules/jdm-editor#246 fixes the first; a comment
+  there (2026-12-04) reports the other two. Follow upstream's fix when the
+  pin advances.
+- Custom nodes never get inferred types, upstream or here. Both
+  `inferTypes` lookups in `dg-infer.ts` compare a custom node's `kind`
+  with `node.type`, which is always `customNode`. Kept 1:1; reported in
+  the same #246 comment.
+- The port keeps upstream's other unprefixed top-level CSS rules:
+  `styles.scss`'s `.full-width`, `.text-*` and `.diff-*`, `.expression-list`,
+  and the expression builder's `.eb-*`. They restyle any host-page element
+  with the same class. Unlike `.single-line`, the editor uses them, so a fix
+  means scoping or renaming, not deleting.
 - Table drop-direction uses Sortable's `willInsertAfter` (insertion side)
   where upstream reads the pointer delta — same in the common case, differs
   dragging down onto a target's upper half. Marked in table.vue.
